@@ -57,13 +57,43 @@ function! robot#vimspector#Configuration( name, args ) abort
 endfunction
 
 
-function! s:Launch( name, args ) abort
+" Returns a vimspector ad-hoc configuration to run robot on the current file
+" with |args| under debugpy (vimspector's gadget), to debug Python libraries.
+function! robot#vimspector#PythonConfiguration( name, args ) abort
+  let args = copy( a:args )
+  let output_dir = get( g:, 'robot_output_dir', '' )
+  if !empty( output_dir )
+    call extend( args, [ '--outputdir', fnamemodify( output_dir, ':p' ) ] )
+  endif
+  call add( args, expand( '%:p' ) )
+
+  let configuration = extend( {
+        \ 'request': 'launch',
+        \ 'python': s:Escape( robot#PythonCommand() ),
+        \ 'cwd': s:Escape( getcwd() ),
+        \ 'module': 'robot',
+        \ 'args': map( args, 's:Escape( v:val )' ),
+        \ 'console': 'integratedTerminal',
+        \ 'justMyCode': v:true,
+        \ }, get( g:, 'robot_debug_python_launch', {} ) )
+
+  return { a:name : {
+        \   'adapter': 'debugpy',
+        \   'breakpoints': { 'exception': {
+        \     'raised': 'N', 'uncaught': '', 'userUnhandled': '' } },
+        \   'configuration': configuration,
+        \ } }
+endfunction
+
+
+function! s:Launch( name, args, ... ) abort
+  let Configuration = get( a:, 1,
+        \ function( 'robot#vimspector#Configuration' ) )
   if &modified && !empty( expand( '%' ) )
     update
   endif
   try
-    call vimspector#LaunchWithConfigurations(
-          \ robot#vimspector#Configuration( a:name, a:args ) )
+    call vimspector#LaunchWithConfigurations( Configuration( a:name, a:args ) )
   catch /^Vim\%((\a\+)\)\=:E117:/
     echohl ErrorMsg
     echomsg 'vimspector is not installed'
@@ -72,7 +102,16 @@ function! s:Launch( name, args ) abort
 endfunction
 
 
-function! robot#vimspector#DebugTest() abort
+" With |python| set, debug the Python code (libraries) with debugpy rather than
+" the robot code with robotcode.
+function! s:Configuration( python ) abort
+  return function( a:python ? 'robot#vimspector#PythonConfiguration'
+                            \ : 'robot#vimspector#Configuration' )
+endfunction
+
+
+function! robot#vimspector#DebugTest( ... ) abort
+  let python = get( a:, 1, 0 )
   let name = robot#TestUnderCursor()
   if empty( name )
     echohl ErrorMsg
@@ -80,13 +119,16 @@ function! robot#vimspector#DebugTest() abort
     echohl None
     return
   endif
-  echomsg "Debugging test '" . name . "'"
-  call s:Launch( 'robot: ' . name, [ '--test', robot#TestPattern( name ) ] )
+  echomsg "Debugging test '" . name . "'" . ( python ? ' with debugpy' : '' )
+  call s:Launch( 'robot: ' . name,
+               \ [ '--test', robot#TestPattern( name ) ],
+               \ s:Configuration( python ) )
 endfunction
 
 
-function! robot#vimspector#DebugFile() abort
-  call s:Launch( 'robot: ' . expand( '%:t' ), [] )
+function! robot#vimspector#DebugFile( ... ) abort
+  let python = get( a:, 1, 0 )
+  call s:Launch( 'robot: ' . expand( '%:t' ), [], s:Configuration( python ) )
 endfunction
 
 let &cpo = s:cpo_save

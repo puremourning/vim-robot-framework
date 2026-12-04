@@ -20,6 +20,9 @@ xnoremap <silent> <Plug>(robot-align-pipes)   :<C-u>call robot#AlignPipes( line(
 " Debugging with vimspector (and robotcode's debug adapter)
 nnoremap <silent> <Plug>(robot-debug-test)    <Cmd>call robot#vimspector#DebugTest()<CR>
 nnoremap <silent> <Plug>(robot-debug-file)    <Cmd>call robot#vimspector#DebugFile()<CR>
+" ... or the Python libraries it uses, with debugpy
+nnoremap <silent> <Plug>(robot-debug-test-python) <Cmd>call robot#vimspector#DebugTest( 1 )<CR>
+nnoremap <silent> <Plug>(robot-debug-file-python) <Cmd>call robot#vimspector#DebugFile( 1 )<CR>
 
 for s:mode in [ 'n', 'x', 'o' ]
   execute s:mode . 'noremap <silent> <Plug>(robot-next-definition)'

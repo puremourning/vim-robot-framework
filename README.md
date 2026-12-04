@@ -57,6 +57,8 @@ The plugin defines buffer-local commands in robot files:
 | `:RobotOpenLog`     | Open the last `log.html`                                  |
 | `:RobotDebugTest`   | Debug the test or task under the cursor with vimspector   |
 | `:RobotDebugFile`   | Debug the current file with vimspector                    |
+| `:RobotDebugTest!`  | Debug the Python libraries under the test, with debugpy   |
+| `:RobotDebugFile!`  | Debug the Python libraries under the file, with debugpy   |
 | `:RobotAlignPipes`  | Align pipe separated (`\| cell \| cell`) lines into columns |
 
 Extra arguments go to robot, e.g. `:RobotRun --include smoke`.
@@ -77,11 +79,15 @@ See `:help robotframework` for all of the mappings and options.
 `:RobotDebugTest` and `:RobotDebugFile` launch vimspector with robotcode's debug
 adapter directly, using the robotcode next to the robot that would be run.
 
-The plugin also provides a `robotcode` adapter and a default "robot: current
-file" configuration in `vimspector/`, which vimspector reads from
-`'runtimepath'`. With those, plain `:VimspectorContinue` (`<F5>`) works in a
-robot file too. That adapter runs `robotcode` from `$PATH`, so activate the
-project's virtualenv (e.g. with direnv), or override it in a `.vimspector.json`.
+To debug your Python keyword libraries instead, `:RobotDebugTest!` and
+`:RobotDebugFile!` run `python -m robot` under vimspector's debugpy gadget, so
+you can set breakpoints in the `.py` files.
+
+The plugin also provides a `robotcode` adapter and configurations for both in
+`vimspector/`, which vimspector reads from `'runtimepath'`. With those, plain
+`:VimspectorContinue` (`<F5>`) works in a robot file too. They run `robotcode`
+and `python3` from `$PATH`, so activate the project's virtualenv (e.g. with
+direnv), or override them in a `.vimspector.json`.
 
 robotcode's debug adapter waits up to 15 seconds after each test and suite
 event for an acknowledgement that only its VS Code extension sends, which makes

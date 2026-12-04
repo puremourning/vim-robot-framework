@@ -56,11 +56,16 @@ before the target, e.g. `:RobotRun --include smoke`.
         Open the last log.html (with |:Open| if available).
 
 :RobotDebugTest                                               *:RobotDebugTest*
-        Debug the test or task under the cursor with vimspector. See
+        Debug the test or task under the cursor with vimspector and robotcode's
+        debug adapter: breakpoints in .robot and .resource files. See
         |robotframework-debugging|.
 
-:RobotDebugFile                                               *:RobotDebugFile*
-        Debug the current file with vimspector.
+:RobotDebugTest!
+        Debug the Python code under the test instead (your keyword libraries),
+        by running robot under debugpy: breakpoints in .py files.
+
+:RobotDebugFile[!]                                            *:RobotDebugFile*
+        Debug the current file, as above.
 
 :[range]RobotAlignPipes                                      *:RobotAlignPipes*
         Align the cells of pipe separated lines (`| cell | cell`) into
@@ -87,6 +92,8 @@ in ~/.vim/after/ftplugin/robot.vim: >
 <Plug>(robot-align-pipes)       |:RobotAlignPipes|, in normal or visual mode
 <Plug>(robot-debug-test)        |:RobotDebugTest|
 <Plug>(robot-debug-file)        |:RobotDebugFile|
+<Plug>(robot-debug-test-python) |:RobotDebugTest!|
+<Plug>(robot-debug-file-python) |:RobotDebugFile!|
 
 <Plug>(robot-next-definition)   Next section header, or test, task or keyword
 <Plug>(robot-prev-definition)   Previous one. Both take a count and work in
@@ -124,6 +131,13 @@ in ~/.vim/after/ftplugin/robot.vim: >
 *g:robot_syntax_python* If 0, don't highlight `${{ ... }}` as Python.
                         Default 1.
 
+*g:robot_python_command*  The python which runs robot, for debugging Python
+                        libraries. Default: next to |g:robot_command|, else
+                        `python3`.
+
+*g:robot_debug_python_launch*  Extra arguments for debugpy's launch request,
+                        e.g. `{ 'justMyCode': v:false }`.
+
 *g:robot_debug_launch*  Extra arguments for robotcode's launch request when
                         debugging, e.g. `{ 'stopOnEntry': v:true }`.
 
@@ -149,12 +163,23 @@ for other languages: >
     nmap <buffer> <leader>d
           \ <Cmd>call vimspector#ToggleBreakpoint()<CR><Plug>(robot-debug-test)
 <
-The plugin also provides a `robotcode` adapter and a default
-"robot: current file" configuration in vimspector/gadgets/ and
-vimspector/configurations/robot/, for vimspector versions which read them from
-'runtimepath'. Then plain |:VimspectorContinue| (<F5>) works in robot files
-without a .vimspector.json. That adapter runs `robotcode` from $PATH (e.g. a
-venv activated by direnv); a project's .vimspector.json can override it.
+To debug Python keyword libraries instead, use |:RobotDebugTest!| or
+|:RobotDebugFile!|. These run `python -m robot` under debugpy, using
+vimspector's debugpy gadget (`:VimspectorInstall debugpy`), so breakpoints in
+.py files work. Exceptions which are raised and caught (which robot does a
+lot) don't stop.
+
+The plugin also provides a `robotcode` adapter and two configurations in
+vimspector/gadgets/ and vimspector/configurations/robot/, for vimspector
+versions which read them from 'runtimepath':
+
+  "robot: current file"         robotcode, for the robot code
+  "robot: current file (debug Python libraries with debugpy)"
+
+Then plain |:VimspectorContinue| (<F5>) works in robot files without a
+.vimspector.json, asking which to use. These run `robotcode` and `python3`
+from $PATH (e.g. a venv activated by direnv); a project's .vimspector.json
+can override them.
 
 The adapters use a vimspector custom_handler,
 `vim_robotframework.vimspector.RobotCodeDebugAdapter` (in python3/), which can

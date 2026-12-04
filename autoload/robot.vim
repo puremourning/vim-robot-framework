@@ -48,6 +48,24 @@ function! robot#RobotCodeCommand() abort
 endfunction
 
 
+" The python which runs robot, e.g. the venv's, for debugging libraries.
+function! robot#PythonCommand() abort
+  if exists( 'g:robot_python_command' )
+    return g:robot_python_command
+  endif
+  let robot = robot#Command()
+  if robot =~# '/'
+    for name in [ 'python3', 'python' ]
+      let python = fnamemodify( robot, ':h' ) . '/' . name
+      if executable( python )
+        return python
+      endif
+    endfor
+  endif
+  return exepath( 'python3' )
+endfunction
+
+
 function! robot#MakePrg() abort
   let args = [ shellescape( robot#Command() ),
              \ '--listener', shellescape( s:listener ),

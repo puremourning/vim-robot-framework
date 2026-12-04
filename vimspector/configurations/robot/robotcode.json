@@ -3,7 +3,6 @@
     "robot: current file": {
       "adapter": "robotcode",
       "filetypes": [ "robot" ],
-      "default": true,
       "breakpoints": {
         "exception": {
           "failed_keyword": "",
@@ -17,6 +16,31 @@
         "cwd": "${cwd}",
         "paths": [ "${file}" ],
         "console": "integratedTerminal"
+      }
+    },
+    "robot: current file (debug Python libraries with debugpy)": {
+      "adapter": "debugpy",
+      "filetypes": [ "robot" ],
+      "variables": {
+        "Python": {
+          "shell": [ "python3", "-c", "import sys; print(sys.executable)" ]
+        }
+      },
+      "breakpoints": {
+        "exception": {
+          "raised": "N",
+          "uncaught": "",
+          "userUnhandled": ""
+        }
+      },
+      "configuration": {
+        "request": "launch",
+        "python": "${Python}",
+        "cwd": "${cwd}",
+        "module": "robot",
+        "args": [ "${file}" ],
+        "console": "integratedTerminal",
+        "justMyCode": true
       }
     }
   }

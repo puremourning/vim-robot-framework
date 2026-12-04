@@ -37,8 +37,10 @@ command! -buffer -nargs=* -complete=file RobotDryRun
 command! -buffer -nargs=* -complete=file RobotRerunFailed
       \ call robot#RerunFailed( <q-args> )
 command! -buffer -nargs=0 RobotOpenLog call robot#OpenLog()
-command! -buffer -nargs=0 RobotDebugTest call robot#vimspector#DebugTest()
-command! -buffer -nargs=0 RobotDebugFile call robot#vimspector#DebugFile()
+command! -buffer -nargs=0 -bang RobotDebugTest
+      \ call robot#vimspector#DebugTest( <bang>0 )
+command! -buffer -nargs=0 -bang RobotDebugFile
+      \ call robot#vimspector#DebugFile( <bang>0 )
 command! -buffer -range RobotAlignPipes
       \ call robot#AlignPipes( <line1>, <line2>, <range> )
 

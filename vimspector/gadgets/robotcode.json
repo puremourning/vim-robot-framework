@@ -1,0 +1,9 @@
+{
+  "adapters": {
+    "robotcode": {
+      "name": "robotcode",
+      "command": [ "robotcode", "debug-launch", "--stdio" ],
+      "custom_handler": "vim_robotframework.vimspector.RobotCodeDebugAdapter"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "configurations": {
+    "robot: current file": {
+      "adapter": "robotcode",
+      "filetypes": [ "robot" ],
+      "default": true,
+      "breakpoints": {
+        "exception": {
+          "failed_keyword": "",
+          "uncaught_failed_keyword": "",
+          "failed_test": "",
+          "failed_suite": ""
+        }
+      },
+      "configuration": {
+        "request": "launch",
+        "cwd": "${cwd}",
+        "paths": [ "${file}" ],
+        "console": "integratedTerminal"
+      }
+    }
+  }
+}

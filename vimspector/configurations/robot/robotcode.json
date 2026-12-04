@@ -2,7 +2,9 @@
   "configurations": {
     "robot: current file": {
       "adapter": "robotcode",
-      "filetypes": [ "robot" ],
+      "filetypes": [
+        "robot"
+      ],
       "breakpoints": {
         "exception": {
           "failed_keyword": "",
@@ -14,16 +16,50 @@
       "configuration": {
         "request": "launch",
         "cwd": "${cwd}",
-        "paths": [ "${file}" ],
+        "paths": [
+          "${file}"
+        ],
         "console": "integratedTerminal"
+      }
+    },
+    "robot: current file (robot and Python, needs debugpy in the venv)": {
+      "adapter": "robotcode",
+      "filetypes": [
+        "robot"
+      ],
+      "breakpoints": {
+        "exception": {
+          "failed_keyword": "",
+          "uncaught_failed_keyword": "",
+          "failed_test": "",
+          "failed_suite": ""
+        }
+      },
+      "configuration": {
+        "request": "launch",
+        "cwd": "${cwd}",
+        "paths": [
+          "${file}"
+        ],
+        "console": "integratedTerminal",
+        "attachPython": true,
+        "env": {
+          "ROBOTCODE_DEBUG_DEBUGPY_WAIT_FOR_CLIENT": "false"
+        }
       }
     },
     "robot: current file (debug Python libraries with debugpy)": {
       "adapter": "debugpy",
-      "filetypes": [ "robot" ],
+      "filetypes": [
+        "robot"
+      ],
       "variables": {
         "Python": {
-          "shell": [ "python3", "-c", "import sys; print(sys.executable)" ]
+          "shell": [
+            "python3",
+            "-c",
+            "import sys; print(sys.executable)"
+          ]
         }
       },
       "breakpoints": {
@@ -38,7 +74,9 @@
         "python": "${Python}",
         "cwd": "${cwd}",
         "module": "robot",
-        "args": [ "${file}" ],
+        "args": [
+          "${file}"
+        ],
         "console": "integratedTerminal",
         "justMyCode": true
       }

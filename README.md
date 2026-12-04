@@ -79,6 +79,11 @@ See `:help robotframework` for all of the mappings and options.
 `:RobotDebugTest` and `:RobotDebugFile` launch vimspector with robotcode's debug
 adapter directly, using the robotcode next to the robot that would be run.
 
+A third configuration, "robot: current file (robot and Python)", debugs both at
+once: robotcode starts debugpy in the robot process, and the plugin attaches a
+child vimspector session to it, so you can step through the test and stop in
+your library. It needs `debugpy` installed in the project's virtualenv.
+
 To debug your Python keyword libraries instead, `:RobotDebugTest!` and
 `:RobotDebugFile!` run `python -m robot` under vimspector's debugpy gadget, so
 you can set breakpoints in the `.py` files.

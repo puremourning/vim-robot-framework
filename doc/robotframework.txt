@@ -174,7 +174,20 @@ vimspector/gadgets/ and vimspector/configurations/robot/, for vimspector
 versions which read them from 'runtimepath':
 
   "robot: current file"         robotcode, for the robot code
+  "robot: current file (robot and Python, needs debugpy in the venv)"
   "robot: current file (debug Python libraries with debugpy)"
+
+The "robot and Python" one debugs both at once: robotcode starts debugpy in
+the robot process (`attachPython`) and the handler attaches a second, child,
+vimspector session to it. Step over a robot line which calls a Python keyword
+with a breakpoint in it and the Python session stops there. This needs
+debugpy installed in the venv. To do the same with |:RobotDebugTest|: >
+
+    let g:robot_debug_launch = { 'attachPython': v:true,
+          \ 'env': { 'ROBOTCODE_DEBUG_DEBUGPY_WAIT_FOR_CLIENT': 'false' } }
+<
+(robotcode would otherwise wait for the debugpy session to connect before
+answering configurationDone, which deadlocks with vimspector until a timeout.)
 
 Then plain |:VimspectorContinue| (<F5>) works in robot files without a
 .vimspector.json, asking which to use. These run `robotcode` and `python3`

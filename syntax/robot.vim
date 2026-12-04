@@ -106,13 +106,15 @@ syn region robotCommentsSection matchgroup=robotHeader
       \ contains=@Spell
 
 " Optionally mark the end of each separator (2+ spaces between cells) by
-" concealing its last space as a marker, so it sits just before the next cell.
+" concealing its penultimate space as a marker, so it sits just before the next
+" cell with a space between them (for a 2 space separator, it abuts the
+" previous cell instead).
 " Only one space is concealed, so columns don't move. Not the indent, nor before
 " a '|' (the pipe separated format), which marks the cell already.
 let s:separator_marker = get( g:, 'robot_separator_marker', '' )
 if !empty( s:separator_marker ) && has( 'conceal' )
   execute 'syn match robotSeparatorEnd'
-        \ '/\%(^\s*\)\@<!\%( \)\@1<= \ze[^ \t|]/'
+        \ '/\%(^\s*\)\@<! \ze [^ \t|]/'
         \ 'conceal cchar=' . s:separator_marker
         \ 'containedin=ALLBUT,robotComment,robotCommentsSection,robotPreamble'
         \ 'display'

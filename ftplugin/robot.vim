@@ -21,6 +21,12 @@ let b:undo_ftplugin = 'setlocal comments< commentstring< expandtab<'
       \ . ' makeprg< errorformat<'
       \ . ' | unlet! b:current_compiler'
 
+if !empty( get( g:, 'robot_separator_marker', '' ) ) && has( 'conceal' )
+  " The marker is shown by concealing (see syntax/robot.vim)
+  setlocal conceallevel=2
+  let b:undo_ftplugin .= ' | setlocal conceallevel<'
+endif
+
 if get( g:, 'robot_folding', 0 )
   setlocal foldmethod=expr foldexpr=robot#FoldExpr(v:lnum)
   let b:undo_ftplugin .= ' | setlocal foldmethod< foldexpr<'

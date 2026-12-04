@@ -58,11 +58,13 @@ syn match robotSetting
       \ contained
 
 " Documentation: the value (including ... continuation lines) is a comment.
+" The value starts with the separator (not skipwhite), so the separator can be
+" matched, e.g. by robotSeparatorEnd.
 syn match robotDocSetting /\c^\s\+\zs\[Documentation\]/ contained
-      \ nextgroup=robotDocumentation skipwhite
+      \ nextgroup=robotDocumentation
 syn match robotDocSetting /\c^Documentation\ze\%(\s\{2,}\|\t\|$\)/ contained
-      \ nextgroup=robotDocumentation skipwhite
-syn region robotDocumentation start=/\S/ end=/$\n\%(\s*\.\.\.\%(\s\|$\)\)\@!/
+      \ nextgroup=robotDocumentation
+syn region robotDocumentation start=/\s\+\ze\S/ end=/$\n\%(\s*\.\.\.\%(\s\|$\)\)\@!/
       \ contained contains=robotContinuation,robotVariable,robotEscape,@Spell
 
 syn cluster robotCell contains=robotEscape,robotContinuation,robotComment,
@@ -102,6 +104,20 @@ syn region robotKeywordsSection matchgroup=robotHeader
 syn region robotCommentsSection matchgroup=robotHeader
       \ start=/\c^\*\+\s*comments\=\>.*$/ end=/^\ze\*/
       \ contains=@Spell
+
+" Optionally mark the end of each separator (2+ spaces between cells) by
+" concealing its last space as a marker, so it sits just before the next cell.
+" Only one space is concealed, so columns don't move. Not the indent, nor before
+" a '|' (the pipe separated format), which marks the cell already.
+let s:separator_marker = get( g:, 'robot_separator_marker', '' )
+if !empty( s:separator_marker ) && has( 'conceal' )
+  execute 'syn match robotSeparatorEnd'
+        \ '/\%(^\s*\)\@<!\%( \)\@1<= \ze[^ \t|]/'
+        \ 'conceal cchar=' . s:separator_marker
+        \ 'containedin=ALLBUT,robotComment,robotCommentsSection,robotPreamble'
+        \ 'display'
+endif
+unlet s:separator_marker
 
 " }}}
 " Highlighting {{{

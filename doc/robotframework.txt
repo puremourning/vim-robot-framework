@@ -128,6 +128,15 @@ in ~/.vim/after/ftplugin/robot.vim: >
                         at column 0, i.e. tests, keywords, settings and
                         variables (level 2). Default 0.
 
+*g:robot_separator_marker*  A character to mark the end of each separator
+                        (two or more spaces between cells), e.g. `'│'`, just
+                        before the next cell. The last space of the separator
+                        is concealed as it, so columns don't move; the
+                        ftplugin sets 'conceallevel' to 2. The colour is the
+                        |hl-Conceal| group. Set 'concealcursor' to show it on
+                        the cursor line too. Default: none. See also
+                        'listchars' `multispace`, which marks the start.
+
 *g:robot_syntax_python* If 0, don't highlight `${{ ... }}` as Python.
                         Default 1.
 

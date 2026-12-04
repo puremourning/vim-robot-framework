@@ -37,6 +37,8 @@ command! -buffer -nargs=* -complete=file RobotDryRun
 command! -buffer -nargs=* -complete=file RobotRerunFailed
       \ call robot#RerunFailed( <q-args> )
 command! -buffer -nargs=0 RobotOpenLog call robot#OpenLog()
+command! -buffer -nargs=0 RobotDebugTest call robot#vimspector#DebugTest()
+command! -buffer -nargs=0 RobotDebugFile call robot#vimspector#DebugFile()
 
 let b:undo_ftplugin .= ' | delcommand -buffer RobotRun'
       \ . ' | delcommand -buffer RobotRunTest'
@@ -44,6 +46,8 @@ let b:undo_ftplugin .= ' | delcommand -buffer RobotRun'
       \ . ' | delcommand -buffer RobotDryRun'
       \ . ' | delcommand -buffer RobotRerunFailed'
       \ . ' | delcommand -buffer RobotOpenLog'
+      \ . ' | delcommand -buffer RobotDebugTest'
+      \ . ' | delcommand -buffer RobotDebugFile'
 
 if !get( g:, 'no_plugin_maps', 0 ) && !get( g:, 'no_robot_maps', 0 )
   for s:mode in [ 'n', 'x', 'o' ]

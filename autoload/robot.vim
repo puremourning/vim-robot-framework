@@ -32,6 +32,22 @@ function! robot#Command() abort
 endfunction
 
 
+" robotcode lives next to robot (e.g. in the same venv).
+function! robot#RobotCodeCommand() abort
+  if exists( 'g:robot_robotcode_command' )
+    return g:robot_robotcode_command
+  endif
+  let robot = robot#Command()
+  if robot =~# '/'
+    let robotcode = fnamemodify( robot, ':h' ) . '/robotcode'
+    if executable( robotcode )
+      return robotcode
+    endif
+  endif
+  return 'robotcode'
+endfunction
+
+
 function! robot#MakePrg() abort
   let args = [ shellescape( robot#Command() ),
              \ '--listener', shellescape( s:listener ),
@@ -131,7 +147,7 @@ endfunction
 
 
 " Robot's --test takes a glob-like pattern, so escape the special characters.
-function! s:TestPattern( name ) abort
+function! robot#TestPattern( name ) abort
   return substitute( a:name, '[][*?]', '[&]', 'g' )
 endfunction
 
@@ -161,7 +177,7 @@ function! robot#RunTest( args ) abort
     return
   endif
   echomsg "Running test '" . name . "'"
-  call s:Make( '--test ' . shellescape( s:TestPattern( name ), 1 )
+  call s:Make( '--test ' . shellescape( robot#TestPattern( name ), 1 )
              \ . ' ' . a:args,
              \ expand( '%:p' ) )
 endfunction

@@ -7,6 +7,7 @@ CONTENTS                                              *robotframework-contents*
   2. Commands ................................ |robotframework-commands|
   3. Mappings ................................ |robotframework-mappings|
   4. Options ................................. |robotframework-options|
+  5. Debugging ............................... |robotframework-debugging|
 
 ==============================================================================
 1. Introduction                                          *robotframework-intro*
@@ -54,6 +55,13 @@ before the target, e.g. `:RobotRun --include smoke`.
 :RobotOpenLog                                                   *:RobotOpenLog*
         Open the last log.html (with |:Open| if available).
 
+:RobotDebugTest                                               *:RobotDebugTest*
+        Debug the test or task under the cursor with vimspector. See
+        |robotframework-debugging|.
+
+:RobotDebugFile                                               *:RobotDebugFile*
+        Debug the current file with vimspector.
+
 ==============================================================================
 3. Mappings                                           *robotframework-mappings*
 
@@ -68,6 +76,8 @@ in ~/.vim/after/ftplugin/robot.vim: >
 <Plug>(robot-dry-run)           |:RobotDryRun|
 <Plug>(robot-rerun-failed)      |:RobotRerunFailed|
 <Plug>(robot-open-log)          |:RobotOpenLog|
+<Plug>(robot-debug-test)        |:RobotDebugTest|
+<Plug>(robot-debug-file)        |:RobotDebugFile|
 
 <Plug>(robot-next-definition)   Next section header, or test, task or keyword
 <Plug>(robot-prev-definition)   Previous one. Both take a count and work in
@@ -81,6 +91,9 @@ in ~/.vim/after/ftplugin/robot.vim: >
 
 *g:robot_command*       The robot executable. Default: the nearest
                         `.venv/bin/robot` above the file, otherwise `robot`.
+
+*g:robot_robotcode_command*  The robotcode executable, for debugging.
+                        Default: next to |g:robot_command|, else `robotcode`.
 
 *g:robot_args*          Extra arguments for every run: a list (each item is
                         shell-escaped) or a string (used as-is).
@@ -102,7 +115,37 @@ in ~/.vim/after/ftplugin/robot.vim: >
 *g:robot_syntax_python* If 0, don't highlight `${{ ... }}` as Python.
                         Default 1.
 
+*g:robot_debug_launch*  Extra arguments for robotcode's launch request when
+                        debugging, e.g. `{ 'stopOnEntry': v:true }`.
+
+*g:robot_debug_exception_breakpoints*
+                        Exception breakpoint filters: a dict of filter to 'Y',
+                        'N' or '' (the adapter's default). The filters are
+                        `failed_keyword`, `uncaught_failed_keyword` (on by
+                        default), `failed_test` and `failed_suite`. All default
+                        to '', so vimspector doesn't ask.
+
 The compiler options are read when the compiler is set, i.e. when a robot
 buffer is opened and before each run.
+
+==============================================================================
+5. Debugging                                         *robotframework-debugging*
+
+|:RobotDebugTest| and |:RobotDebugFile| launch vimspector with an ad-hoc
+configuration using robotcode's debug adapter (`robotcode debug-launch`), so
+no .vimspector.json is needed and vimspector's global adapters and
+configurations are untouched. To toggle a breakpoint first, like you might
+for other languages: >
+
+    nmap <buffer> <leader>d
+          \ <Cmd>call vimspector#ToggleBreakpoint()<CR><Plug>(robot-debug-test)
+<
+The adapter uses a vimspector custom_handler,
+`vim_robotframework.vimspector.RobotCodeDebugAdapter` (in python3/), which can
+also be used in your own adapter configurations. robotcode marks its custom
+robot* events as "synced": the process under test blocks for up to 15 seconds
+per event until the client sends robotcode's custom `robot/sync` request,
+which only its VS Code extension does. Without the handler every test takes
+about 30 seconds longer.
 
  vim:tw=78:ts=8:ft=help:norl:

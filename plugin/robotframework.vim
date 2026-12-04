@@ -15,6 +15,10 @@ nnoremap <silent> <Plug>(robot-dry-run)       <Cmd>call robot#DryRun( '' )<CR>
 nnoremap <silent> <Plug>(robot-rerun-failed)  <Cmd>call robot#RerunFailed( '' )<CR>
 nnoremap <silent> <Plug>(robot-open-log)      <Cmd>call robot#OpenLog()<CR>
 
+" Debugging with vimspector (and robotcode's debug adapter)
+nnoremap <silent> <Plug>(robot-debug-test)    <Cmd>call robot#vimspector#DebugTest()<CR>
+nnoremap <silent> <Plug>(robot-debug-file)    <Cmd>call robot#vimspector#DebugFile()<CR>
+
 for s:mode in [ 'n', 'x', 'o' ]
   execute s:mode . 'noremap <silent> <Plug>(robot-next-definition)'
         \ '<Cmd>call robot#NextDefinition( 1, v:count1 )<CR>'

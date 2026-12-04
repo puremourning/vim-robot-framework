@@ -226,6 +226,116 @@ function! robot#OpenLog() abort
 endfunction
 
 " }}}
+" Pipe separated format {{{
+
+" Like robot: a line in the pipe format starts with '|' and then whitespace (or
+" nothing), and cells are separated by a '|' with whitespace either side.
+function! s:IsPipeLine( line ) abort
+  return a:line =~# '^|\%(\s\|$\)'
+endfunction
+
+
+" Returns [ cells, has_trailing_pipe ] for a pipe separated line. The leading
+" pipe isn't a cell; an indent shows up as empty cells.
+function! s:PipeCells( line ) abort
+  let rest = substitute( a:line, '^|\s*', '', '' )
+  let rest = substitute( rest, '\s\+$', '', '' )
+  let cells = []
+  let trailing = 0
+  while !empty( rest )
+    if rest =~# '^|\%(\s\|$\)'
+      " A separator straight away: an empty cell
+      call add( cells, '' )
+      let rest = substitute( rest, '^|\s*', '', '' )
+      continue
+    endif
+    let [ _, start, end ] = matchstrpos( rest, '\s\+|\%(\s\+\|$\)' )
+    if start < 0
+      call add( cells, rest )
+      break
+    endif
+    call add( cells, rest[ : start - 1 ] )
+    let rest = rest[ end : ]
+    if empty( rest )
+      let trailing = 1
+    endif
+  endwhile
+  return [ cells, trailing ]
+endfunction
+
+
+" Align the cells of each block of consecutive pipe separated lines in
+" line1..line2 into columns. Without a range, align the block around the
+" cursor. The last cell of each line (often a comment or a long value) isn't
+" padded, unless the line ends with a pipe. Other lines are untouched.
+function! robot#AlignPipes( line1, line2, has_range ) abort
+  let [ first, last ] = [ a:line1, a:line2 ]
+  if !a:has_range
+    if !s:IsPipeLine( getline( '.' ) )
+      call s:Error( 'Not a pipe separated line' )
+      return
+    endif
+    let [ first, last ] = [ line( '.' ), line( '.' ) ]
+    while first > 1 && s:IsPipeLine( getline( first - 1 ) )
+      let first -= 1
+    endwhile
+    while last < line( '$' ) && s:IsPipeLine( getline( last + 1 ) )
+      let last += 1
+    endwhile
+  endif
+
+  let block = []
+  for lnum in range( first, last )
+    if s:IsPipeLine( getline( lnum ) )
+      call add( block, lnum )
+    else
+      call s:AlignPipeBlock( block )
+      let block = []
+    endif
+  endfor
+  call s:AlignPipeBlock( block )
+endfunction
+
+
+function! s:AlignPipeBlock( lines ) abort
+  let rows = []
+  let widths = []
+  for lnum in a:lines
+    let [ cells, trailing ] = s:PipeCells( getline( lnum ) )
+    call add( rows, [ lnum, cells, trailing ] )
+    for i in range( len( cells ) )
+      if i == len( cells ) - 1 && !trailing
+        break
+      endif
+      if i >= len( widths )
+        call add( widths, 0 )
+      endif
+      let widths[ i ] = max( [ widths[ i ], strdisplaywidth( cells[ i ] ) ] )
+    endfor
+  endfor
+
+  for [ lnum, cells, trailing ] in rows
+    let out = '|'
+    for i in range( len( cells ) )
+      let cell = cells[ i ]
+      if i == len( cells ) - 1 && !trailing
+        let out .= ' ' . cell
+      elseif widths[ i ] == 0
+        " A column which is always empty, e.g. the indent: '| |'
+        let out .= ' |'
+      else
+        let out .= ' ' . cell
+              \ . repeat( ' ', widths[ i ] - strdisplaywidth( cell ) ) . ' |'
+      endif
+    endfor
+    let out = substitute( out, '\s\+$', '', '' )
+    if out !=# getline( lnum )
+      call setline( lnum, out )
+    endif
+  endfor
+endfunction
+
+" }}}
 " Motions and folding {{{
 
 " Jump to the next (dir > 0) or previous section header or test, task or

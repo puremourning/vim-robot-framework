@@ -14,6 +14,8 @@ nnoremap <silent> <Plug>(robot-run-all)       <Cmd>call robot#RunAll( '' )<CR>
 nnoremap <silent> <Plug>(robot-dry-run)       <Cmd>call robot#DryRun( '' )<CR>
 nnoremap <silent> <Plug>(robot-rerun-failed)  <Cmd>call robot#RerunFailed( '' )<CR>
 nnoremap <silent> <Plug>(robot-open-log)      <Cmd>call robot#OpenLog()<CR>
+nnoremap <silent> <Plug>(robot-align-pipes)   <Cmd>call robot#AlignPipes( 0, 0, 0 )<CR>
+xnoremap <silent> <Plug>(robot-align-pipes)   :<C-u>call robot#AlignPipes( line( "'<" ), line( "'>" ), 2 )<CR>
 
 " Debugging with vimspector (and robotcode's debug adapter)
 nnoremap <silent> <Plug>(robot-debug-test)    <Cmd>call robot#vimspector#DebugTest()<CR>

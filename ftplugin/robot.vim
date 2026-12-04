@@ -39,6 +39,8 @@ command! -buffer -nargs=* -complete=file RobotRerunFailed
 command! -buffer -nargs=0 RobotOpenLog call robot#OpenLog()
 command! -buffer -nargs=0 RobotDebugTest call robot#vimspector#DebugTest()
 command! -buffer -nargs=0 RobotDebugFile call robot#vimspector#DebugFile()
+command! -buffer -range RobotAlignPipes
+      \ call robot#AlignPipes( <line1>, <line2>, <range> )
 
 let b:undo_ftplugin .= ' | delcommand -buffer RobotRun'
       \ . ' | delcommand -buffer RobotRunTest'
@@ -48,13 +50,15 @@ let b:undo_ftplugin .= ' | delcommand -buffer RobotRun'
       \ . ' | delcommand -buffer RobotOpenLog'
       \ . ' | delcommand -buffer RobotDebugTest'
       \ . ' | delcommand -buffer RobotDebugFile'
+      \ . ' | delcommand -buffer RobotAlignPipes'
 
 if !get( g:, 'no_plugin_maps', 0 ) && !get( g:, 'no_robot_maps', 0 )
   for s:mode in [ 'n', 'x', 'o' ]
     execute s:mode . 'map <buffer> ]] <Plug>(robot-next-definition)'
     execute s:mode . 'map <buffer> [[ <Plug>(robot-prev-definition)'
-    let b:undo_ftplugin .= ' | silent! ' . s:mode . 'unmap <buffer> ]]'
-          \ . ' | silent! ' . s:mode . 'unmap <buffer> [['
+    " :unmap takes | as part of its argument, hence the :execute
+    let b:undo_ftplugin .= ' | execute "silent! ' . s:mode . 'unmap <buffer> ]]"'
+          \ . ' | execute "silent! ' . s:mode . 'unmap <buffer> [["'
   endfor
   unlet s:mode
 endif

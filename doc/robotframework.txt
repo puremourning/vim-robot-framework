@@ -62,6 +62,14 @@ before the target, e.g. `:RobotRun --include smoke`.
 :RobotDebugFile                                               *:RobotDebugFile*
         Debug the current file with vimspector.
 
+:[range]RobotAlignPipes                                      *:RobotAlignPipes*
+        Align the cells of pipe separated lines (`| cell | cell`) into
+        columns. Without a range, align the block of pipe separated lines
+        around the cursor. The last cell on a line isn't padded unless the
+        line ends with a pipe, so long values and comments don't widen the
+        table. Other lines in the range are left alone. robocop's formatter
+        can't do this: it converts pipes to spaces, see `# fmt: off`.
+
 ==============================================================================
 3. Mappings                                           *robotframework-mappings*
 
@@ -76,6 +84,7 @@ in ~/.vim/after/ftplugin/robot.vim: >
 <Plug>(robot-dry-run)           |:RobotDryRun|
 <Plug>(robot-rerun-failed)      |:RobotRerunFailed|
 <Plug>(robot-open-log)          |:RobotOpenLog|
+<Plug>(robot-align-pipes)       |:RobotAlignPipes|, in normal or visual mode
 <Plug>(robot-debug-test)        |:RobotDebugTest|
 <Plug>(robot-debug-file)        |:RobotDebugFile|
 

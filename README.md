@@ -57,6 +57,7 @@ The plugin defines buffer-local commands in robot files:
 | `:RobotOpenLog`     | Open the last `log.html`                                  |
 | `:RobotDebugTest`   | Debug the test or task under the cursor with vimspector   |
 | `:RobotDebugFile`   | Debug the current file with vimspector                    |
+| `:RobotAlignPipes`  | Align pipe separated (`\| cell \| cell`) lines into columns |
 
 Extra arguments go to robot, e.g. `:RobotRun --include smoke`.
 

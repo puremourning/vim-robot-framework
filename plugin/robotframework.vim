@@ -1,0 +1,24 @@
+" vim-robotframework: <Plug> mappings. None are mapped by default (except the
+" ]] and [[ motions, set in the ftplugin); map them in your own config, e.g.
+"
+"   autocmd FileType robot nmap <buffer> <leader>t <Plug>(robot-run-test)
+
+if exists( 'g:loaded_robotframework' )
+  finish
+endif
+let g:loaded_robotframework = 1
+
+nnoremap <silent> <Plug>(robot-run-file)      <Cmd>call robot#RunFile( '' )<CR>
+nnoremap <silent> <Plug>(robot-run-test)      <Cmd>call robot#RunTest( '' )<CR>
+nnoremap <silent> <Plug>(robot-run-all)       <Cmd>call robot#RunAll( '' )<CR>
+nnoremap <silent> <Plug>(robot-dry-run)       <Cmd>call robot#DryRun( '' )<CR>
+nnoremap <silent> <Plug>(robot-rerun-failed)  <Cmd>call robot#RerunFailed( '' )<CR>
+nnoremap <silent> <Plug>(robot-open-log)      <Cmd>call robot#OpenLog()<CR>
+
+for s:mode in [ 'n', 'x', 'o' ]
+  execute s:mode . 'noremap <silent> <Plug>(robot-next-definition)'
+        \ '<Cmd>call robot#NextDefinition( 1, v:count1 )<CR>'
+  execute s:mode . 'noremap <silent> <Plug>(robot-prev-definition)'
+        \ '<Cmd>call robot#NextDefinition( -1, v:count1 )<CR>'
+endfor
+unlet s:mode

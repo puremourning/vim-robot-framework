@@ -1,0 +1,59 @@
+" Vim filetype plugin for Robot Framework (.robot and .resource files).
+" Replaces $VIMRUNTIME/ftplugin/robot.vim, which only sets 'comments'.
+
+if exists( 'b:did_ftplugin' )
+  finish
+endif
+let b:did_ftplugin = 1
+
+let s:cpo_save = &cpo
+set cpo&vim
+
+setlocal comments=:# commentstring=#\ %s
+setlocal expandtab shiftwidth=4 softtabstop=4
+setlocal formatoptions-=t formatoptions+=croql
+setlocal suffixesadd=.robot,.resource,.py
+
+compiler robot
+
+let b:undo_ftplugin = 'setlocal comments< commentstring< expandtab<'
+      \ . ' shiftwidth< softtabstop< formatoptions< suffixesadd<'
+      \ . ' makeprg< errorformat<'
+      \ . ' | unlet! b:current_compiler'
+
+if get( g:, 'robot_folding', 0 )
+  setlocal foldmethod=expr foldexpr=robot#FoldExpr(v:lnum)
+  let b:undo_ftplugin .= ' | setlocal foldmethod< foldexpr<'
+endif
+
+command! -buffer -nargs=* -complete=file RobotRun
+      \ call robot#RunFile( <q-args> )
+command! -buffer -nargs=* -complete=file RobotRunTest
+      \ call robot#RunTest( <q-args> )
+command! -buffer -nargs=* -complete=file RobotRunAll
+      \ call robot#RunAll( <q-args> )
+command! -buffer -nargs=* -complete=file RobotDryRun
+      \ call robot#DryRun( <q-args> )
+command! -buffer -nargs=* -complete=file RobotRerunFailed
+      \ call robot#RerunFailed( <q-args> )
+command! -buffer -nargs=0 RobotOpenLog call robot#OpenLog()
+
+let b:undo_ftplugin .= ' | delcommand -buffer RobotRun'
+      \ . ' | delcommand -buffer RobotRunTest'
+      \ . ' | delcommand -buffer RobotRunAll'
+      \ . ' | delcommand -buffer RobotDryRun'
+      \ . ' | delcommand -buffer RobotRerunFailed'
+      \ . ' | delcommand -buffer RobotOpenLog'
+
+if !get( g:, 'no_plugin_maps', 0 ) && !get( g:, 'no_robot_maps', 0 )
+  for s:mode in [ 'n', 'x', 'o' ]
+    execute s:mode . 'map <buffer> ]] <Plug>(robot-next-definition)'
+    execute s:mode . 'map <buffer> [[ <Plug>(robot-prev-definition)'
+    let b:undo_ftplugin .= ' | silent! ' . s:mode . 'unmap <buffer> ]]'
+          \ . ' | silent! ' . s:mode . 'unmap <buffer> [['
+  endfor
+  unlet s:mode
+endif
+
+let &cpo = s:cpo_save
+unlet s:cpo_save

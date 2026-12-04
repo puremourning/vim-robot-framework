@@ -1,0 +1,108 @@
+*robotframework.txt*  Robot Framework support
+
+==============================================================================
+CONTENTS                                              *robotframework-contents*
+
+  1. Introduction ............................ |robotframework-intro|
+  2. Commands ................................ |robotframework-commands|
+  3. Mappings ................................ |robotframework-mappings|
+  4. Options ................................. |robotframework-options|
+
+==============================================================================
+1. Introduction                                          *robotframework-intro*
+
+Support for Robot Framework `.robot` and `.resource` files (filetype `robot`):
+
+- A structural syntax file: section headers, test/task and keyword names,
+  settings, control structures, variables (including `${{ python }}`, which
+  is highlighted as Python), comments and documentation. It's designed to sit
+  under semantic highlighting from a language server such as robotcode.
+- A compiler, |:compiler| `robot`, set by the ftplugin. A small listener
+  (python/VimQuickfix.py) prints each failed test as `file:line: message`, at
+  the innermost failing step, so |:make| fills the |quickfix| list. Parse
+  errors reported by robot are picked up too.
+- Commands and <Plug> mappings to run the file, the test under the cursor, or
+  everything, plus ]] and [[ to move between sections and definitions.
+
+Tests are run with vim-dispatch's |:Make| if it's installed, otherwise |:make|.
+The file is saved first if it's modified.
+
+==============================================================================
+2. Commands                                           *robotframework-commands*
+
+All commands are local to robot buffers. Any arguments are passed to robot
+before the target, e.g. `:RobotRun --include smoke`.
+
+:RobotRun [args]                                                   *:RobotRun*
+        Run the current file.
+
+:RobotRunTest [args]                                           *:RobotRunTest*
+        Run the test or task under the cursor (using `--test`).
+
+:RobotRunAll [args]                                             *:RobotRunAll*
+        Run the whole suite: |b:robot_suite| or |g:robot_suite|, default `.`
+        (robot skips directories starting with `.` or `_`, like `.venv`).
+
+:RobotDryRun [args]                                             *:RobotDryRun*
+        Run the current file with `--dryrun`, which checks keyword names and
+        argument counts without executing anything.
+
+:RobotRerunFailed [args]                                   *:RobotRerunFailed*
+        Rerun the tests that failed in the last run (`--rerunfailed` with the
+        previous output.xml) on the last target.
+
+:RobotOpenLog                                                   *:RobotOpenLog*
+        Open the last log.html (with |:Open| if available).
+
+==============================================================================
+3. Mappings                                           *robotframework-mappings*
+
+No run mappings are defined by default; map the <Plug> mappings you want, e.g.
+in ~/.vim/after/ftplugin/robot.vim: >
+
+    nmap <buffer> <leader>rt <Plug>(robot-run-test)
+<
+<Plug>(robot-run-file)          |:RobotRun|
+<Plug>(robot-run-test)          |:RobotRunTest|
+<Plug>(robot-run-all)           |:RobotRunAll|
+<Plug>(robot-dry-run)           |:RobotDryRun|
+<Plug>(robot-rerun-failed)      |:RobotRerunFailed|
+<Plug>(robot-open-log)          |:RobotOpenLog|
+
+<Plug>(robot-next-definition)   Next section header, or test, task or keyword
+<Plug>(robot-prev-definition)   Previous one. Both take a count and work in
+                                normal, visual and operator-pending mode.
+
+]]  [[          Mapped to the two motions above in robot buffers, unless
+                |g:no_plugin_maps| or `g:no_robot_maps` is set.
+
+==============================================================================
+4. Options                                             *robotframework-options*
+
+*g:robot_command*       The robot executable. Default: the nearest
+                        `.venv/bin/robot` above the file, otherwise `robot`.
+
+*g:robot_args*          Extra arguments for every run: a list (each item is
+                        shell-escaped) or a string (used as-is).
+
+*g:robot_output_dir*    Passed as `--outputdir`. Default: robot's default
+                        (the current directory). Also where
+                        |:RobotRerunFailed| and |:RobotOpenLog| look.
+
+*g:robot_suite*         What |:RobotRunAll| runs. Default `.`.
+*b:robot_suite*         Buffer-local override.
+
+*g:robot_make_command*  The command used to run, e.g. `make` to avoid
+                        vim-dispatch. Default: `Make` if available, else `make`.
+
+*g:robot_folding*       If 1, fold sections (level 1) and everything starting
+                        at column 0, i.e. tests, keywords, settings and
+                        variables (level 2). Default 0.
+
+*g:robot_syntax_python* If 0, don't highlight `${{ ... }}` as Python.
+                        Default 1.
+
+The compiler options are read when the compiler is set, i.e. when a robot
+buffer is opened and before each run.
+
+ vim:tw=78:ts=8:ft=help:norl:

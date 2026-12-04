@@ -140,7 +140,14 @@ for other languages: >
     nmap <buffer> <leader>d
           \ <Cmd>call vimspector#ToggleBreakpoint()<CR><Plug>(robot-debug-test)
 <
-The adapter uses a vimspector custom_handler,
+The plugin also provides a `robotcode` adapter and a default
+"robot: current file" configuration in vimspector/gadgets/ and
+vimspector/configurations/robot/, for vimspector versions which read them from
+'runtimepath'. Then plain |:VimspectorContinue| (<F5>) works in robot files
+without a .vimspector.json. That adapter runs `robotcode` from $PATH (e.g. a
+venv activated by direnv); a project's .vimspector.json can override it.
+
+The adapters use a vimspector custom_handler,
 `vim_robotframework.vimspector.RobotCodeDebugAdapter` (in python3/), which can
 also be used in your own adapter configurations. robotcode marks its custom
 robot* events as "synced": the process under test blocks for up to 15 seconds

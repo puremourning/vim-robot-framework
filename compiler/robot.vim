@@ -25,6 +25,7 @@ execute 'CompilerSet makeprg=' . escape( robot#MakePrg(), ' \|"' )
 
 CompilerSet errorformat=
       \%f:%l:\ [FAIL]\ %m,
+      \%f:%l:\ [TRACE]\ %m,
       \[\ ERROR\ ]\ Error\ in\ file\ '%f'\ on\ line\ %l:\ %m,
       \[\ WARN\ ]\ Error\ in\ file\ '%f'\ on\ line\ %l:\ %m,
       \%E[\ ERROR\ ]\ %m,

@@ -11,8 +11,9 @@ highlighting, running tests into the quickfix list, and debugging with
   semantic highlighting from a language server such as robotcode.
 * **Running tests** with `:make` (or vim-dispatch's `:Make`): the file, the test
   under the cursor, the whole suite, a dry run, or rerunning failures. A small
-  listener reports each failure at the innermost failing step, so the quickfix
-  list takes you to the line that actually failed.
+  listener reports each failure at the step in the test which failed, followed
+  by the keywords it called down to the one that actually failed, so the
+  quickfix list takes you to the failing step and `:cnext` walks down the stack.
 * **Debugging** the test under the cursor or the current file with vimspector,
   with no `.vimspector.json` needed.
 * `]]` / `[[` to move between sections, tests and keywords, and optional

@@ -19,9 +19,12 @@ Support for Robot Framework `.robot` and `.resource` files (filetype `robot`):
   is highlighted as Python), comments and documentation. It's designed to sit
   under semantic highlighting from a language server such as robotcode.
 - A compiler, |:compiler| `robot`, set by the ftplugin. A small listener
-  (python/VimQuickfix.py) prints each failed test as `file:line: message`, at
-  the innermost failing step, so |:make| fills the |quickfix| list. Parse
-  errors reported by robot are picked up too.
+  (python/VimQuickfix.py) prints each failed test as `file:line: message` at
+  the step in the test (or setup/teardown) which failed, followed by an entry
+  for each keyword it called down to the one which actually failed, so |:make|
+  fills the |quickfix| list: the first entry is the failing step and |:cnext|
+  walks down the stack. Failures handled by TRY/EXCEPT or `Run Keyword And
+  Expect Error` are ignored. Parse errors reported by robot are picked up too.
 - Commands and <Plug> mappings to run the file, the test under the cursor, or
   everything, plus ]] and [[ to move between sections and definitions.
 

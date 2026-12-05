@@ -18,6 +18,8 @@ highlighting, running tests into the quickfix list, and debugging with
 * `]]` / `[[` to move between sections, tests and keywords, and optional
   folding.
 
+<img width="584" height="618" alt="Screenshot 2026-12-05 at 16 32 09" src="https://github.com/user-attachments/assets/55bccf15-f2b4-46b4-99c5-6f6af3ce6230" />
+
 ## Requirements
 
 * Vim 8.2 or later.
